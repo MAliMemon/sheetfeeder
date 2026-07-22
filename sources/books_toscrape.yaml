@@ -1,0 +1,69 @@
+# books.toscrape.com — a sandbox site explicitly built for scraping practice.
+# Demonstrates: static engine, category link-discovery, pagination, price/rating cleaning.
+name: books_toscrape
+description: "Books to Scrape sandbox catalog — title, price, rating, availability, category"
+engine: static
+
+start_urls:
+  - "https://books.toscrape.com/index.html"
+
+user_agent: "SheetFeederBot/1.0 (+https://github.com/sheetfeeder/sheetfeeder; demo scraper)"
+rate_limit_delay: 0.5
+max_retries: 3
+backoff_factor: 2.0
+concurrency: 1
+respect_robots: true
+
+# The category is not present on listing pages, only implied by which
+# category-listing URL a book was found under. So we first discover every
+# category link from the homepage sidebar, then crawl each one, tagging
+# every item scraped underneath it with that category name.
+link_discovery:
+  selector: "div.side_categories ul.nav-list li ul li a"
+  field: category
+  value_from: text
+
+item_selector: "article.product_pod"
+
+pagination:
+  next_selector: "li.next a"
+  max_pages: 60
+
+fields:
+  title:
+    selector: "h3 a"
+    value_from: attr
+    attr: title
+  price:
+    selector: "p.price_color"
+    value_from: text
+  rating:
+    selector: "p.star-rating"
+    value_from: attr
+    attr: class
+  availability:
+    selector: "p.instock.availability"
+    value_from: text
+
+natural_key: ["title"]
+sheet_tab: "Books"
+
+validation:
+  required: ["title", "price"]
+  types:
+    title: str
+    price: float
+    rating: int
+    availability: str
+    category: str
+
+cleaning:
+  price_fields: ["price"]
+  rating_field: "rating"
+  rating_map:
+    One: 1
+    Two: 2
+    Three: 3
+    Four: 4
+    Five: 5
+  strip_fields: ["title", "availability", "category"]

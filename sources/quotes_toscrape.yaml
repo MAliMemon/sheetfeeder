@@ -1,0 +1,47 @@
+# quotes.toscrape.com (static HTML version) — demonstrates the "static"
+# engine end to end, including multi-page pagination and multi-value fields.
+name: quotes_toscrape
+description: "Quotes to Scrape (static) — quote, author, tags"
+engine: static
+
+start_urls:
+  - "https://quotes.toscrape.com/"
+
+user_agent: "SheetFeederBot/1.0 (+https://github.com/sheetfeeder/sheetfeeder; demo scraper)"
+rate_limit_delay: 0.5
+max_retries: 3
+backoff_factor: 2.0
+concurrency: 1
+respect_robots: true
+
+item_selector: "div.quote"
+
+pagination:
+  next_selector: "li.next a"
+  max_pages: 20
+
+fields:
+  quote:
+    selector: "span.text"
+    value_from: text
+  author:
+    selector: "small.author"
+    value_from: text
+  tags:
+    selector: "div.tags a.tag"
+    value_from: text
+    multiple: true
+    join_with: ", "
+
+natural_key: ["quote", "author"]
+sheet_tab: "Quotes"
+
+validation:
+  required: ["quote", "author"]
+  types:
+    quote: str
+    author: str
+    tags: str
+
+cleaning:
+  strip_fields: ["quote", "author", "tags"]

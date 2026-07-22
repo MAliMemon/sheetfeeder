@@ -1,0 +1,11 @@
+.claude/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/state.db
+out/
+.env
+service-account.json
+secrets/
+*.egg-info/
